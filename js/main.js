@@ -23,6 +23,9 @@
 
   const canvas = document.getElementById('game-canvas');
   const masterCanvas = document.getElementById('master-manometer');
+  const activeToolBar = document.getElementById('active-tool-bar');
+  const activeToolText = document.getElementById('active-tool-text');
+  const btnCancelTool = document.getElementById('btn-cancel-tool');
   const tooltipEl = document.getElementById('tooltip');
   const bannerEl = document.getElementById('wave-banner');
 
@@ -154,6 +157,13 @@
       c.classList.toggle('selected', c.dataset.type === activeType);
       c.classList.toggle('cant-afford', scrap < bp.cost);
     });
+    if (activeType && BLUEPRINT_MAP[activeType]) {
+      const bp = BLUEPRINT_MAP[activeType];
+      activeToolText.textContent = `Placing ${bp.name} (${bp.cost} Scrap) — Tap a glowing green tile`;
+      activeToolBar.classList.remove('hidden');
+    } else {
+      activeToolBar.classList.add('hidden');
+    }
   }
 
   function renderInspector(snap, force = false) {
@@ -457,6 +467,10 @@
   btnDismissGuide.addEventListener('click', () => {
     guideDismissed = true;
     earlyGuideEl.classList.add('hidden');
+  });
+
+  btnCancelTool.addEventListener('click', () => {
+    game.selectBlueprint(null);
   });
 
   // Top HUD Controls
