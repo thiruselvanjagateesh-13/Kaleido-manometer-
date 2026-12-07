@@ -12,14 +12,23 @@
   };
 
   const SPECTRUM = {
-    0: { id: 'neutral', name: 'Steam (Neutral)', hex: '#cbd5e1', glow: 'rgba(203, 213, 225, 0.45)', dmgMult: 1.0, effect: 'none' },
-    1: { id: 'ruby', name: 'Ruby', hex: '#ff4769', glow: 'rgba(255, 71, 105, 0.55)', dmgMult: 1.05, effect: 'burn' },
-    2: { id: 'sapphire', name: 'Sapphire', hex: '#36c5ff', glow: 'rgba(54, 197, 255, 0.55)', dmgMult: 1.05, effect: 'slow' },
-    4: { id: 'amber', name: 'Amber', hex: '#ffbe3b', glow: 'rgba(255, 190, 59, 0.55)', dmgMult: 1.05, effect: 'shatter' },
-    3: { id: 'violet', name: 'Violet', hex: '#c66bff', glow: 'rgba(198, 107, 255, 0.6)', dmgMult: 1.25, effect: 'burn_slow' },
-    6: { id: 'emerald', name: 'Emerald', hex: '#39e59c', glow: 'rgba(57, 229, 156, 0.6)', dmgMult: 1.25, effect: 'slow_shatter' },
-    5: { id: 'solar', name: 'Solar', hex: '#ff8533', glow: 'rgba(255, 133, 51, 0.6)', dmgMult: 1.25, effect: 'burn_shatter' },
-    7: { id: 'prismatic', name: 'Prismatic', hex: '#f8fafc', glow: 'rgba(255, 255, 255, 0.8)', dmgMult: 1.5, effect: 'prismatic' },
+    0: { id: 'neutral', name: 'Plain Steam', effectHint: 'Standard damage', hex: '#cbd5e1', glow: 'rgba(203, 213, 225, 0.45)', dmgMult: 1.0, effect: 'none' },
+    1: { id: 'ruby', name: 'Ruby', effectHint: 'Burns foes over time', hex: '#ff4769', glow: 'rgba(255, 71, 105, 0.55)', dmgMult: 1.05, effect: 'burn' },
+    2: { id: 'sapphire', name: 'Sapphire', effectHint: 'Slows down foes', hex: '#36c5ff', glow: 'rgba(54, 197, 255, 0.55)', dmgMult: 1.05, effect: 'slow' },
+    4: { id: 'amber', name: 'Amber', effectHint: 'Cracks armor (+25% dmg)', hex: '#ffbe3b', glow: 'rgba(255, 190, 59, 0.55)', dmgMult: 1.05, effect: 'shatter' },
+    3: { id: 'violet', name: 'Violet', effectHint: 'Burn + Slow combo', hex: '#c66bff', glow: 'rgba(198, 107, 255, 0.6)', dmgMult: 1.25, effect: 'burn_slow' },
+    6: { id: 'emerald', name: 'Emerald', effectHint: 'Slow + Armor Crack', hex: '#39e59c', glow: 'rgba(57, 229, 156, 0.6)', dmgMult: 1.25, effect: 'slow_shatter' },
+    5: { id: 'solar', name: 'Solar', effectHint: 'Burn + Armor Crack', hex: '#ff8533', glow: 'rgba(255, 133, 51, 0.6)', dmgMult: 1.25, effect: 'burn_shatter' },
+    7: { id: 'prismatic', name: 'Prismatic', effectHint: 'All effects + 1.75x vs shields', hex: '#f8fafc', glow: 'rgba(255, 255, 255, 0.8)', dmgMult: 1.5, effect: 'prismatic' },
+  };
+
+  const STATUS_LABELS = {
+    BLOWN: 'Cooling Down',
+    NO_FLOW: 'Needs Pipe',
+    CRITICAL: 'Too Hot!',
+    OVERDRIVE: 'Supercharged!',
+    LOW_PSI: 'Low Steam',
+    OPTIMAL: 'Running Well',
   };
 
   const VALVE_MODES = [
@@ -438,6 +447,7 @@
     TILE_SIZE,
     COLOR_BITS,
     SPECTRUM,
+    STATUS_LABELS,
     VALVE_MODES,
     PRISM_MODES,
     BLUEPRINTS,
