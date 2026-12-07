@@ -163,6 +163,14 @@
       ctx.beginPath();
       ctx.arc(0, 0, 6, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.fillStyle = 'rgba(12, 14, 18, 0.85)';
+      ctx.fillRect(-20, 22, 40, 14);
+      ctx.fillStyle = '#ffd875';
+      ctx.font = 'bold 10px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('CORE', 0, 29);
       ctx.restore();
     }
 
@@ -467,14 +475,24 @@
         ctx.lineWidth = 2.5;
         ctx.stroke();
         ctx.fillStyle = '#ff8b8b';
+        ctx.font = 'bold 11px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`COOL ${st.disabledTimer.toFixed(1)}s`, 0, 3);
+      } else if (state.showPsiOverlay && st.connected && st.type !== 'pipe') {
+        const badgeText = `${Math.round(psi)}`;
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.82)';
+        ctx.fillRect(12, -35, 25, 14);
+        ctx.fillStyle = psi < PSI_LOW ? '#ffbe3b' : psi > PSI_CRITICAL ? '#ff6969' : '#e8f4f8';
         ctx.font = 'bold 10px Consolas, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`BLOWN ${st.disabledTimer.toFixed(1)}s`, 0, 3);
-      } else if (state.showPsiOverlay && st.connected && st.type !== 'pipe') {
-        ctx.fillStyle = psi < PSI_LOW ? '#ffbe3b' : psi > PSI_CRITICAL ? '#ff6969' : '#e8f4f8';
+        ctx.fillText(badgeText, 24.5, -24);
+      } else if (!st.connected && st.type !== 'pipe') {
+        ctx.fillStyle = 'rgba(18, 12, 12, 0.85)';
+        ctx.fillRect(-26, -35, 52, 13);
+        ctx.fillStyle = '#ffbe3b';
         ctx.font = 'bold 9px Consolas, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`${Math.round(psi)}`, 24, -24);
+        ctx.fillText('NO PIPE', 0, -25);
       }
 
       ctx.restore();
