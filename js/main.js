@@ -96,7 +96,11 @@
 
   function buildPalette() {
     paletteEl.innerHTML = '';
-    for (const bp of BLUEPRINTS) {
+    const starterBlueprint = BLUEPRINTS.find((bp) => bp.type === 'cannon');
+    const blueprints = starterBlueprint
+      ? [starterBlueprint, ...BLUEPRINTS.filter((bp) => bp !== starterBlueprint)]
+      : BLUEPRINTS;
+    for (const bp of blueprints) {
       const btn = document.createElement('button');
       btn.className = 'build-card';
       btn.dataset.type = bp.type;
