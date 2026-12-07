@@ -153,6 +153,7 @@
       this.lives = map.startingLives;
       this.maxLives = map.startingLives;
       this.scrap = map.startingScrap;
+      this.buildHistory = [];
       this.gameOver = false;
       this.victory = false;
       this.paused = false;
@@ -256,6 +257,7 @@
           aimAngle: 0,
         };
         window.KM.audio.playBuild();
+        this.buildHistory.push({ col, row, cost: bp.cost });
         this.recomputeNetwork();
         this.selectedTile = { col, row };
         this.ui.onSelectionChanged(this.getSelectedSnapshot());
@@ -374,6 +376,29 @@
       this.recomputeNetwork();
       this.ui.onSelectionChanged(this.getSelectedSnapshot());
       this.syncHud(true);
+    }
+
+    undoLastBuild() {
+      while (this.buildHistory.length > 0) {
+        const last = this.buildHistory.pop();
+        const tile = this.grid[last.row] && this.grid[last.row][last.col];
+        if (!tile || tile.kind !== 'structure' || !tile.structure) continue;
+        const refund = tile.structure.totalSpent;
+        this.scrap += refund;
+        tile.kind = 'empty';
+        tile.structure = null;
+        if (this.selectedTile && this.selectedTile.col === last.col && this.selectedTile.row === last.row) {
+          this.selectedTile = null;
+          this.ui.onSelectionChanged(null);
+        }
+        this.spawnText(last.col * TILE_SIZE + 40, last.row * TILE_SIZE + 32, `Undo +${refund}`, '#ffd875');
+        window.KM.audio.playValveTurn();
+        this.recomputeNetwork();
+        this.syncCoach();
+        this.syncHud(true);
+        return true;
+      }
+      return false;
     }
 
     sellSelected() {
@@ -747,6 +772,7 @@
         avgPsi: this.networkStats.avgPsi,
         peakPsi: this.networkStats.peakPsi,
         isCritical: this.networkStats.isCritical,
+        canUndo: this.buildHistory.length > 0,
       });
       if (this.selectedTile) {
         this.ui.onInspectorTick(this.getSelectedSnapshot(), forceInspector);
