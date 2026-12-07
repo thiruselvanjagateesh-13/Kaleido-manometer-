@@ -132,9 +132,32 @@
       this.activeBlueprint = null;
 
       this.recomputeNetwork();
-      this.ui.onMapLoaded(map, this.scrap, this.activeBlueprint);
+      this.ui.onMapLoaded(map, this.scrap, this.activeBlueprint, mapIdx);
       this.ui.onSelectionChanged(null);
+      this.syncCoach();
       this.syncHud(true);
+    }
+
+    syncCoach() {
+      if (!this.ui.onCoachUpdate) return;
+      let hasConduit = false;
+      let hasTower = false;
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const t = this.grid[r][c];
+          if (t.kind === 'structure' && t.structure) {
+            const bp = BLUEPRINT_MAP[t.structure.type];
+            if (bp.category === 'network') hasConduit = true;
+            if (bp.category === 'tower') hasTower = true;
+          }
+        }
+      }
+      this.ui.onCoachUpdate({
+        levelNum: this.currentMapIdx + 1,
+        hasConduit,
+        hasTower,
+        waveStarted: this.waveIdx >= 1,
+      });
     }
 
     recomputeNetwork() {
@@ -208,7 +231,21 @@
         this.recomputeNetwork();
         this.selectedTile = { col, row };
         this.ui.onSelectionChanged(this.getSelectedSnapshot());
+        this.syncCoach();
         this.syncHud(true);
+        return;
+      }
+
+      // Touch-friendly: tapping an already-selected Valve or Prism cycles its mode directly
+      if (
+        this.selectedTile &&
+        this.selectedTile.col === col &&
+        this.selectedTile.row === row &&
+        tile.kind === 'structure' &&
+        tile.structure &&
+        (tile.structure.type === 'valve' || tile.structure.type === 'prism')
+      ) {
+        this.cycleSelectedMode();
         return;
       }
 
@@ -341,6 +378,7 @@
 
       window.KM.audio.playWaveHorn();
       this.ui.showBanner(`Wave ${wave.number} / ${this.waves.length} — Incoming!`);
+      this.syncCoach();
       this.syncHud(true);
     }
 
@@ -417,6 +455,9 @@
         if (this.waveIdx >= this.waves.length) {
           this.victory = true;
           this.ui.onGameEnd(true, {
+            mapIdx: this.currentMapIdx,
+            levelNum: this.currentMapIdx + 1,
+            hasNextLevel: this.currentMapIdx + 1 < MAPS.length,
             mapName: MAPS[this.currentMapIdx].name,
             lives: this.lives,
             maxLives: this.maxLives,
@@ -620,6 +661,9 @@
           if (this.lives <= 0 && !this.gameOver) {
             this.gameOver = true;
             this.ui.onGameEnd(false, {
+              mapIdx: this.currentMapIdx,
+              levelNum: this.currentMapIdx + 1,
+              hasNextLevel: false,
               mapName: MAPS[this.currentMapIdx].name,
               lives: 0,
               maxLives: this.maxLives,

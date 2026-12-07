@@ -16,6 +16,11 @@
   const { Renderer } = window.KM;
   const { KaleidoGame } = window.KM;
 
+  const welcomeScreen = document.getElementById('welcome-screen');
+  const btnTouchPlay = document.getElementById('btn-touch-play');
+  const btnOpenLevels = document.getElementById('btn-open-levels');
+  const btnOpenManualHome = document.getElementById('btn-open-manual-home');
+
   const canvas = document.getElementById('game-canvas');
   const masterCanvas = document.getElementById('master-manometer');
   const tooltipEl = document.getElementById('tooltip');
@@ -34,6 +39,13 @@
   const btnSound = document.getElementById('btn-sound');
   const btnManual = document.getElementById('btn-manual');
   const btnLevels = document.getElementById('btn-levels');
+  const btnHome = document.getElementById('btn-home');
+
+  const earlyGuideEl = document.getElementById('early-guide');
+  const coachStep1 = document.getElementById('coach-step-1');
+  const coachStep2 = document.getElementById('coach-step-2');
+  const coachStep3 = document.getElementById('coach-step-3');
+  const btnDismissGuide = document.getElementById('btn-dismiss-guide');
 
   const paletteEl = document.getElementById('build-palette');
   const inspCoords = document.getElementById('inspector-coords');
@@ -49,11 +61,34 @@
   const modalEnd = document.getElementById('modal-end');
   const endTitle = document.getElementById('end-title');
   const endSummary = document.getElementById('end-summary');
+  const btnNextLevel = document.getElementById('btn-next-level');
   const btnRetry = document.getElementById('btn-retry');
   const btnChooseMap = document.getElementById('btn-choose-map');
 
   let bannerTimeout = null;
   let lastInspectorKey = '';
+  let guideDismissed = false;
+  const completedLevels = loadCompletedLevels();
+
+  function loadCompletedLevels() {
+    try {
+      const raw = window.localStorage ? localStorage.getItem('km_cleared_levels') : null;
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function saveCompletedLevel(levelNum) {
+    completedLevels.add(levelNum);
+    try {
+      if (window.localStorage) {
+        localStorage.setItem('km_cleared_levels', JSON.stringify(Array.from(completedLevels)));
+      }
+    } catch (_) {
+      // ignore storage restrictions
+    }
+  }
 
   function buildPalette() {
     paletteEl.innerHTML = '';
@@ -69,28 +104,47 @@
         <div class="build-desc">${bp.desc}</div>
         <span class="build-hotkey">[${bp.hotkey}]</span>
       `;
-      btn.addEventListener('click', () => game.selectBlueprint(bp.type));
+      btn.addEventListener('click', () => {
+        window.KM.audio.ensureCtx();
+        game.selectBlueprint(bp.type);
+      });
       paletteEl.appendChild(btn);
     }
   }
 
-  function buildLevelCards() {
+  function buildLevelCards(currentIdx = 0) {
     levelCardsEl.innerHTML = '';
     MAPS.forEach((m, idx) => {
       const card = document.createElement('button');
-      card.className = 'level-card';
+      const isCurrent = idx === currentIdx;
+      const isCleared = completedLevels.has(m.level);
+      card.className = `level-card${isCurrent ? ' current-level' : ''}`;
       card.innerHTML = `
-        <h3>${m.name}</h3>
+        <div class="level-card-head">
+          <span class="level-num-badge">Level ${m.level} of ${MAPS.length}</span>
+          ${isCleared ? '<span class="level-cleared-badge">Cleared</span>' : ''}
+        </div>
+        <h3>${m.name.replace(/^Level \d+ · /, '')}</h3>
         <span class="diff">${m.difficulty}</span>
         <p>${m.description}</p>
       `;
       card.addEventListener('click', () => {
+        window.KM.audio.ensureCtx();
         modalLevels.classList.add('hidden');
         modalEnd.classList.add('hidden');
+        welcomeScreen.classList.add('hidden');
         game.loadMap(idx);
+        showWaveBanner(`${m.name} — Ready!`);
       });
       levelCardsEl.appendChild(card);
     });
+  }
+
+  function showWaveBanner(msg) {
+    bannerEl.textContent = msg;
+    bannerEl.classList.remove('hidden');
+    clearTimeout(bannerTimeout);
+    bannerTimeout = setTimeout(() => bannerEl.classList.add('hidden'), 2800);
   }
 
   function refreshPaletteStates(scrap, activeType) {
@@ -105,10 +159,10 @@
   function renderInspector(snap, force = false) {
     if (!snap) {
       lastInspectorKey = '';
-      inspCoords.textContent = 'Select a tile';
+      inspCoords.textContent = 'Tap a tile';
       inspBody.innerHTML = `
         <p class="empty-note">
-          Click any <strong>Boiler</strong>, <strong>Pipe</strong>, <strong>Valve</strong>,
+          Tap any <strong>Boiler</strong>, <strong>Pipe</strong>, <strong>Valve</strong>,
           <strong>Prism</strong>, or <strong>Turret</strong> on the grid to inspect live PSI,
           color spectrum, stress, and controls.
         </p>
@@ -232,7 +286,6 @@
         const sell = document.getElementById('insp-btn-sell');
         if (sell) sell.addEventListener('click', () => game.sellSelected());
       } else {
-        // Fast live readout update without destroying buttons
         const psiEl = document.getElementById('insp-psi');
         const stressEl = document.getElementById('insp-stress');
         const barEl = document.getElementById('insp-stress-bar');
@@ -256,9 +309,15 @@
   const renderer = new Renderer(canvas, masterCanvas);
 
   const game = new KaleidoGame(renderer, {
-    onMapLoaded: (map, scrap, activeType) => {
+    onMapLoaded: (map, scrap, activeType, mapIdx) => {
       levelLabel.textContent = map.name;
       refreshPaletteStates(scrap, activeType);
+      buildLevelCards(mapIdx);
+      if (!guideDismissed && map.level <= 2) {
+        earlyGuideEl.classList.remove('hidden');
+      } else if (map.level > 2) {
+        earlyGuideEl.classList.add('hidden');
+      }
     },
     onBlueprintChanged: (activeType, scrap) => {
       refreshPaletteStates(scrap, activeType);
@@ -268,6 +327,16 @@
     },
     onInspectorTick: (snap, force) => {
       renderInspector(snap, force);
+    },
+    onCoachUpdate: ({ hasConduit, hasTower, waveStarted }) => {
+      coachStep1.classList.toggle('done', hasConduit);
+      coachStep1.classList.toggle('active', !hasConduit);
+
+      coachStep2.classList.toggle('done', hasTower);
+      coachStep2.classList.toggle('active', hasConduit && !hasTower);
+
+      coachStep3.classList.toggle('done', waveStarted);
+      coachStep3.classList.toggle('active', hasConduit && hasTower && !waveStarted);
     },
     onHudUpdate: (hud) => {
       hudLives.textContent = hud.lives;
@@ -286,16 +355,26 @@
       refreshPaletteStates(hud.scrap, hud.activeBlueprint);
     },
     showBanner: (msg) => {
-      bannerEl.textContent = msg;
-      bannerEl.classList.remove('hidden');
-      clearTimeout(bannerTimeout);
-      bannerTimeout = setTimeout(() => bannerEl.classList.add('hidden'), 2600);
+      showWaveBanner(msg);
     },
     onGameEnd: (won, info) => {
-      endTitle.textContent = won ? 'Citadel & Core Secured!' : 'Core Overwhelmed';
+      if (won) {
+        saveCompletedLevel(info.levelNum);
+        buildLevelCards(info.mapIdx);
+      }
+      endTitle.textContent = won
+        ? (info.hasNextLevel ? `Level ${info.levelNum} Cleared!` : 'Grand Citadel Secured!')
+        : 'Core Overwhelmed';
       endSummary.textContent = won
         ? `You mastered the Kaleido Manometers on ${info.mapName}, surviving all ${info.waves} waves with ${info.lives}/${info.maxLives} Core Integrity remaining.`
         : `Clockwork forces breached the Grand Kaleidoscope Core on ${info.mapName} during Wave ${info.waves}. Adjust your valve pressure and prism coverage!`;
+
+      if (won && info.hasNextLevel) {
+        btnNextLevel.textContent = `Next: Level ${info.levelNum + 1}`;
+        btnNextLevel.classList.remove('hidden');
+      } else {
+        btnNextLevel.classList.add('hidden');
+      }
       modalEnd.classList.remove('hidden');
     },
   });
@@ -314,7 +393,8 @@
     };
   }
 
-  canvas.addEventListener('mousemove', (e) => {
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
     const { col, row, px, py } = canvasToGrid(e.clientX, e.clientY);
     if (col >= 0 && col < GRID_COLS && row >= 0 && row < GRID_ROWS) {
       game.hoverTile = { col, row };
@@ -336,12 +416,13 @@
     }
   });
 
-  canvas.addEventListener('mouseleave', () => {
+  canvas.addEventListener('pointerleave', () => {
     game.hoverTile = null;
     tooltipEl.classList.add('hidden');
   });
 
   canvas.addEventListener('click', (e) => {
+    window.KM.audio.ensureCtx();
     const { col, row } = canvasToGrid(e.clientX, e.clientY);
     game.handleTileClick(col, row);
   });
@@ -352,8 +433,37 @@
     game.handleRightClick(col, row);
   });
 
+  // First Page (Welcome) Controls
+  btnTouchPlay.addEventListener('click', () => {
+    window.KM.audio.ensureCtx();
+    welcomeScreen.classList.add('hidden');
+    game.loadMap(0);
+    showWaveBanner('Level 1 · Tap Brass Pipe, connect to Boiler, then Send Wave!');
+  });
+
+  btnOpenLevels.addEventListener('click', () => {
+    buildLevelCards(game.currentMapIdx);
+    modalLevels.classList.remove('hidden');
+  });
+
+  btnOpenManualHome.addEventListener('click', () => {
+    modalManual.classList.remove('hidden');
+  });
+
+  btnHome.addEventListener('click', () => {
+    welcomeScreen.classList.remove('hidden');
+  });
+
+  btnDismissGuide.addEventListener('click', () => {
+    guideDismissed = true;
+    earlyGuideEl.classList.add('hidden');
+  });
+
   // Top HUD Controls
-  btnWave.addEventListener('click', () => game.startNextWave());
+  btnWave.addEventListener('click', () => {
+    window.KM.audio.ensureCtx();
+    game.startNextWave();
+  });
 
   btnSpeed.addEventListener('click', () => {
     game.speedMult = game.speedMult === 1 ? 2 : 1;
@@ -380,15 +490,27 @@
   btnManual.addEventListener('click', () => modalManual.classList.remove('hidden'));
   btnCloseManual.addEventListener('click', () => modalManual.classList.add('hidden'));
 
-  btnLevels.addEventListener('click', () => modalLevels.classList.remove('hidden'));
+  btnLevels.addEventListener('click', () => {
+    buildLevelCards(game.currentMapIdx);
+    modalLevels.classList.remove('hidden');
+  });
   btnCloseLevels.addEventListener('click', () => modalLevels.classList.add('hidden'));
+
+  btnNextLevel.addEventListener('click', () => {
+    modalEnd.classList.add('hidden');
+    const nextIdx = Math.min(MAPS.length - 1, game.currentMapIdx + 1);
+    game.loadMap(nextIdx);
+    showWaveBanner(`${MAPS[nextIdx].name} — Begin!`);
+  });
 
   btnRetry.addEventListener('click', () => {
     modalEnd.classList.add('hidden');
     game.loadMap(game.currentMapIdx);
   });
+
   btnChooseMap.addEventListener('click', () => {
     modalEnd.classList.add('hidden');
+    buildLevelCards(game.currentMapIdx);
     modalLevels.classList.remove('hidden');
   });
 
@@ -404,6 +526,13 @@
     }
     if (!modalEnd.classList.contains('hidden')) {
       if (e.key === 'Escape') modalEnd.classList.add('hidden');
+      return;
+    }
+    if (!welcomeScreen.classList.contains('hidden')) {
+      if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        btnTouchPlay.click();
+      }
       return;
     }
 
@@ -445,12 +574,8 @@
   });
 
   buildPalette();
-  buildLevelCards();
+  buildLevelCards(0);
   game.loadMap(0);
-  bannerEl.textContent = 'Foundry Ready — Keys 1–8 to Build · Space for Wave 1';
-  bannerEl.classList.remove('hidden');
-  clearTimeout(bannerTimeout);
-  bannerTimeout = setTimeout(() => bannerEl.classList.add('hidden'), 3600);
 
   let lastTs = performance.now();
   function frame(ts) {

@@ -2,11 +2,92 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kaleido Manometer — Brass &amp; Prism Valve Defense</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- FIRST PAGE: Welcome, Introduction, How-to-Play Manual & Touch Play -->
+  <section id="welcome-screen" class="welcome-overlay">
+    <div class="welcome-card brass-panel">
+      <div class="welcome-hero">
+        <div class="emblem-prism large"></div>
+        <div class="welcome-title-wrap">
+          <span class="welcome-kicker">Brass &amp; Prism Steampunk Strategy</span>
+          <h1>Kaleido Manometer</h1>
+          <p class="welcome-intro">
+            Step into the Brass Citadel as Chief Pressure Artificer. Channel glowing pressurized steam
+            from <strong>Boilers</strong> through <strong>Pipes</strong>, <strong>Rotary Valves</strong>,
+            and <strong>Kaleido Prisms</strong> to power clockwork defenses and guard the
+            <strong>Grand Kaleidoscope Core</strong> across <strong>10 escalating levels</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="welcome-guide-header">
+        <h2>How to Play — Early Engineer's Manual</h2>
+        <button id="btn-open-manual-home" class="brass-btn">Full Field Manual</button>
+      </div>
+
+      <div class="welcome-guide-grid">
+        <div class="guide-step">
+          <span class="step-num">1</span>
+          <div>
+            <h3>Connect Pipes &amp; Turrets</h3>
+            <p>
+              Tap <strong>Brass Pipe</strong>, then tap empty tiles next to a glowing
+              <strong>Boiler</strong> to carry steam to your <strong>Steam Cannons</strong>,
+              <strong>Arc Coils</strong>, <strong>Mortars</strong>, and <strong>Siphons</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="step-num">2</span>
+          <div>
+            <h3>Balance Manometer PSI</h3>
+            <p>
+              Watch your brass dials: <strong>30–95 PSI</strong> runs steady,
+              <strong>95–130 PSI</strong> triggers <em>Overdrive</em> (+45% speed), and
+              <strong>&gt;130 PSI</strong> risks blowing a gasket unless cooled by a
+              <strong>Regulator</strong> or <strong>Valve</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="step-num">3</span>
+          <div>
+            <h3>Mix Kaleido Prisms</h3>
+            <p>
+              Route pipes past colored <strong>Wells</strong> or build a
+              <strong>Kaleido Prism</strong> to infuse Ruby, Sapphire, or Amber—and combine
+              them into <em>Violet</em>, <em>Emerald</em>, <em>Solar</em>, or <em>Prismatic</em> beams!
+            </p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="step-num">4</span>
+          <div>
+            <h3>Touch &amp; Click Controls</h3>
+            <p>
+              <strong>Tap / Click</strong> a blueprint card, then tap any grid tile to build.
+              Tap an existing valve, prism, or turret to open the <strong>Inspector</strong> to
+              cycle modes, upgrade, vent steam, or sell.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-cta-row">
+        <button id="btn-touch-play" class="brass-btn primary-btn touch-play-btn">
+          Touch / Tap to Play — Level 1
+        </button>
+        <button id="btn-open-levels" class="brass-btn touch-secondary-btn">
+          Choose Level (1–10)
+        </button>
+      </div>
+    </div>
+  </section>
+
   <div id="app">
     <!-- Top Brass HUD Bar -->
     <header id="top-hud" class="brass-panel">
@@ -14,7 +95,7 @@
         <div class="emblem-prism" aria-hidden="true"></div>
         <div>
           <h1>Kaleido Manometer</h1>
-          <span id="level-name-label" class="subtitle">The Brass Foundry</span>
+          <span id="level-name-label" class="subtitle">Level 1 · Apprentice Foundry</span>
         </div>
       </div>
 
@@ -25,11 +106,11 @@
         </div>
         <div class="metric-pill" title="Brass Scraps (Currency)">
           <span class="metric-label">SCRAP</span>
-          <span id="hud-scrap" class="metric-value scrap-val">220</span>
+          <span id="hud-scrap" class="metric-value scrap-val">240</span>
         </div>
         <div class="metric-pill" title="Current Wave / Total Waves">
           <span class="metric-label">WAVE</span>
-          <span id="hud-wave" class="metric-value">0 / 10</span>
+          <span id="hud-wave" class="metric-value">0 / 5</span>
         </div>
         <div class="metric-pill master-gauge-pill" title="Network Average Pressure &amp; Peak Stress">
           <canvas id="master-manometer" width="52" height="52"></canvas>
@@ -49,9 +130,20 @@
         <button id="btn-overlay" class="brass-btn active" title="Toggle Pressure &amp; Flow Numbers (V)">PSI View</button>
         <button id="btn-sound" class="brass-btn" title="Toggle Sound Effects (M)">Sound: ON</button>
         <button id="btn-manual" class="brass-btn" title="Field Manual &amp; Color Mixing Guide">Manual</button>
-        <button id="btn-levels" class="brass-btn" title="Select Map / Restart">Maps</button>
+        <button id="btn-levels" class="brass-btn" title="Select Level 1–10">Levels (1–10)</button>
+        <button id="btn-home" class="brass-btn" title="Return to Intro &amp; How-to-Play">Intro</button>
       </div>
     </header>
+
+    <!-- Early-Game Guided Coach Bar (helps beginners in early waves; dismissible) -->
+    <div id="early-guide" class="early-guide brass-panel">
+      <div class="guide-pills">
+        <span id="coach-step-1" class="coach-pill active">1. Tap Brass Pipe [1] &amp; place beside Boiler</span>
+        <span id="coach-step-2" class="coach-pill">2. Tap Steam Cannon [5] &amp; connect to Pipe</span>
+        <span id="coach-step-3" class="coach-pill">3. Tap Send Wave [Space] to defend!</span>
+      </div>
+      <button id="btn-dismiss-guide" class="brass-btn small-btn" title="Hide Early Guide">Hide Guide</button>
+    </div>
 
     <!-- Main Playfield + Right Inspector -->
     <main id="workspace">
@@ -66,7 +158,7 @@
         <section class="sidebar-section">
           <div class="section-header">
             <h2>Valve &amp; Turret Blueprints</h2>
-            <span class="hint">Keys 1–8 · Esc to Clear</span>
+            <span class="hint">Tap or Keys 1–8</span>
           </div>
           <div id="build-palette" class="palette-grid"></div>
         </section>
@@ -74,11 +166,11 @@
         <section class="sidebar-section inspector-section">
           <div class="section-header">
             <h2>Manometer Inspector</h2>
-            <span id="inspector-coords" class="hint">Select a tile</span>
+            <span id="inspector-coords" class="hint">Tap a tile</span>
           </div>
           <div id="inspector-body" class="inspector-body">
             <p class="empty-note">
-              Click any <strong>Boiler</strong>, <strong>Pipe</strong>, <strong>Valve</strong>,
+              Tap any <strong>Boiler</strong>, <strong>Pipe</strong>, <strong>Valve</strong>,
               <strong>Prism</strong>, or <strong>Turret</strong> on the grid to inspect live PSI,
               color spectrum, stress, and controls.
             </p>
@@ -104,26 +196,20 @@
     </main>
   </div>
 
-  <!-- Title / Level Select Modal -->
+  <!-- Level Select Modal (Levels 1 to 10) -->
   <div id="modal-levels" class="modal-backdrop hidden">
-    <div class="modal-card brass-panel">
+    <div class="modal-card brass-panel wide">
       <div class="modal-header">
-        <div class="emblem-prism large"></div>
-        <div>
-          <h2>Kaleido Manometer</h2>
-          <p class="subtitle">Balance Brass Pipe Pressure &amp; Chromatic Prisms to Guard the Core</p>
+        <div class="modal-title-group">
+          <div class="emblem-prism"></div>
+          <div>
+            <h2>Select Campaign Level (1–10)</h2>
+            <p class="subtitle">Each sector introduces new Boiler manifolds, Chromatic Wells, and wave tactics</p>
+          </div>
         </div>
+        <button id="btn-close-levels" class="brass-btn">Close</button>
       </div>
-      <p class="modal-intro">
-        Route glowing steam from <strong>Boilers</strong> through <strong>Pipes</strong>,
-        <strong>Valves</strong>, and <strong>Kaleido Prisms</strong> to power your turrets.
-        Watch your <strong>Manometers</strong>: higher PSI boosts fire rate, but exceeding
-        <strong>130 PSI</strong> risks blowing a gasket!
-      </p>
       <div id="level-cards" class="level-grid"></div>
-      <div class="modal-footer">
-        <button id="btn-close-levels" class="brass-btn">Resume Current Game</button>
-      </div>
     </div>
   </div>
 
@@ -138,20 +224,20 @@
         <div class="manual-block">
           <h3>1. Pressure &amp; Manometers (PSI)</h3>
           <ul>
-            <li><strong>Boilers</strong> generate pressurized steam (default 110 PSI, upgradeable).</li>
-            <li>Each connected turret and long pipe run draws down pressure slightly.</li>
+            <li><strong>Boilers</strong> generate pressurized steam (upgradeable up to Level 3 for +24 PSI/level).</li>
+            <li>Each connected turret draws down pressure slightly along the pipe line.</li>
             <li><strong>Under 30 PSI:</strong> Turrets sputter (half speed).</li>
             <li><strong>30–95 PSI:</strong> Steady green/gold operation.</li>
-            <li><strong>95–130 PSI (Overdrive):</strong> +45% fire rate &amp; damage!</li>
-            <li><strong>Over 130 PSI (Critical):</strong> Stress builds up! Add a <em>Regulator</em>, split lines to more turrets, or throttle a <em>Rotary Valve</em>—or let it blow for an emergency steam blast!</li>
+            <li><strong>95–130 PSI (Overdrive):</strong> +45% fire rate &amp; +20% damage!</li>
+            <li><strong>Over 130 PSI (Critical):</strong> Stress builds! Add a <em>Regulator</em>, throttle a <em>Rotary Valve</em>, or let it blow for an emergency steam blast!</li>
           </ul>
         </div>
         <div class="manual-block">
           <h3>2. Valves &amp; Kaleido Prisms</h3>
           <ul>
-            <li><strong>Rotary Valve:</strong> Click <em>Cycle Mode</em> (or press <code>R</code> when selected) to switch between <code>100% Open</code>, <code>150% Boost</code>, <code>50% Throttle</code>, or <code>0% Shutoff</code>.</li>
-            <li><strong>Kaleido Prism:</strong> Injects a selected color (Ruby, Sapphire, Amber) OR mixes two/three incoming pipe colors into higher-tier beams!</li>
-            <li><strong>Manometer Regulator:</strong> Clamps downstream pressure safely below 120 PSI and grants adjacent turrets +15% range.</li>
+            <li><strong>Rotary Valve:</strong> Tap <em>Cycle Mode</em> (or press <code>R</code>) to switch between <code>100% Open</code>, <code>150% Boost</code>, <code>50% Throttle</code>, or <code>0% Shutoff</code>.</li>
+            <li><strong>Kaleido Prism:</strong> Injects Ruby, Sapphire, or Amber—or mixes incoming pipe colors into Violet, Emerald, Solar, or Prismatic!</li>
+            <li><strong>Manometer Regulator:</strong> Clamps nearby pressure safely below 116 PSI and grants adjacent turrets +15% range.</li>
           </ul>
         </div>
         <div class="manual-block">
@@ -160,18 +246,17 @@
             <li>Enemies carry colored armor/shields. Matching their color deals <strong>1.5x</strong> damage; <strong>Prismatic</strong> hits every shield for <strong>1.75x</strong>!</li>
             <li><strong>Ruby:</strong> Ignites targets (burn DoT).</li>
             <li><strong>Sapphire:</strong> Chills &amp; slows movement.</li>
-            <li><strong>Amber:</strong> Shatters armor &amp; splashes.</li>
+            <li><strong>Amber:</strong> Shatters armor (+25% damage taken) &amp; splashes.</li>
             <li><strong>Violet / Emerald / Solar:</strong> Combine both component effects!</li>
           </ul>
         </div>
         <div class="manual-block">
-          <h3>4. Controls &amp; Shortcuts</h3>
+          <h3>4. Touch, Mouse &amp; Keyboard Controls</h3>
           <ul>
-            <li><strong>Left-Click Tile:</strong> Place selected blueprint, or select existing structure.</li>
-            <li><strong>Right-Click:</strong> Clear build tool, or quick-sell/inspect.</li>
+            <li><strong>Touch / Left-Click:</strong> Tap a blueprint, then tap an empty grid tile to build; tap an existing unit to inspect/upgrade/sell.</li>
+            <li><strong>Right-Click:</strong> Clear active blueprint tool or inspect structure.</li>
             <li><strong>Keys 1–8:</strong> Select blueprint · <strong>R:</strong> Cycle selected Valve/Prism.</li>
-            <li><strong>U:</strong> Upgrade selected · <strong>X / Del:</strong> Dismantle for 70% refund.</li>
-            <li><strong>Space:</strong> Launch next wave · <strong>P:</strong> Pause · <strong>F:</strong> 1x/2x Speed.</li>
+            <li><strong>U:</strong> Upgrade · <strong>X / Del:</strong> Sell (70% refund) · <strong>Space:</strong> Send Wave.</li>
           </ul>
         </div>
       </div>
@@ -181,11 +266,12 @@
   <!-- Victory / Defeat Modal -->
   <div id="modal-end" class="modal-backdrop hidden">
     <div class="modal-card brass-panel center">
-      <h2 id="end-title">Foundry Secured!</h2>
+      <h2 id="end-title">Level Secured!</h2>
       <p id="end-summary"></p>
       <div class="modal-actions">
-        <button id="btn-retry" class="brass-btn primary-btn">Replay Map</button>
-        <button id="btn-choose-map" class="brass-btn">Choose Another Map</button>
+        <button id="btn-next-level" class="brass-btn primary-btn hidden">Next Level</button>
+        <button id="btn-retry" class="brass-btn">Replay Level</button>
+        <button id="btn-choose-map" class="brass-btn">All Levels (1–10)</button>
       </div>
     </div>
   </div>
