@@ -158,7 +158,7 @@
       this.victory = false;
       this.paused = false;
       this.selectedTile = null;
-      this.activeBlueprint = null;
+      this.activeBlueprint = map.level === 1 ? 'cannon' : null;
 
       this.recomputeNetwork();
       this.ui.onMapLoaded(map, this.scrap, this.activeBlueprint, mapIdx);
