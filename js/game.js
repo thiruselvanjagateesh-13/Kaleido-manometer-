@@ -109,6 +109,34 @@
         };
       }
 
+      // Pre-place starter pipes on early levels so steam flow is immediately visible
+      if (Array.isArray(map.starterPipes)) {
+        for (const p of map.starterPipes) {
+          if (this.grid[p.row] && this.grid[p.row][p.col] && this.grid[p.row][p.col].kind === 'empty') {
+            this.grid[p.row][p.col] = {
+              col: p.col,
+              row: p.row,
+              kind: 'structure',
+              structure: {
+                type: 'pipe',
+                level: 1,
+                totalSpent: BLUEPRINT_MAP.pipe.cost,
+                valveModeIdx: 0,
+                prismModeIdx: 0,
+                psi: 0,
+                colorMask: 0,
+                stress: 0,
+                disabledTimer: 0,
+                connected: false,
+                flowDirs: [],
+                cooldown: 0,
+                aimAngle: 0,
+              },
+            };
+          }
+        }
+      }
+
       this.waves = buildWaveDefinitions(map.totalWaves);
       this.waveIdx = 0;
       this.waveActive = false;
