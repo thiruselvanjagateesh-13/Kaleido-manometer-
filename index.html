@@ -7,83 +7,59 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- FIRST PAGE: Welcome, Introduction, How-to-Play Manual & Touch Play -->
+  <!-- FIRST PAGE: Welcome, Quick Touch Play & Simple How-to-Play -->
   <section id="welcome-screen" class="welcome-overlay">
     <div class="welcome-card brass-panel">
       <div class="welcome-hero">
         <div class="emblem-prism large"></div>
         <div class="welcome-title-wrap">
-          <span class="welcome-kicker">Brass &amp; Prism Steampunk Strategy</span>
+          <span class="welcome-kicker">Mobile &amp; PC · Brass &amp; Prism Strategy</span>
           <h1>Kaleido Manometer</h1>
           <p class="welcome-intro">
-            Step into the Brass Citadel as Chief Pressure Artificer. Channel glowing pressurized steam
-            from <strong>Boilers</strong> through <strong>Pipes</strong>, <strong>Rotary Valves</strong>,
-            and <strong>Kaleido Prisms</strong> to power clockwork defenses and guard the
-            <strong>Grand Kaleidoscope Core</strong> across <strong>10 escalating levels</strong>.
+            Connect glowing <strong>Steam Pipes</strong> from your <strong>Boiler</strong> to
+            power turrets and guard the <strong>Core</strong> across <strong>10 levels</strong>!
           </p>
         </div>
       </div>
 
+      <div class="welcome-cta-row">
+        <button id="btn-touch-play" class="brass-btn primary-btn touch-play-btn">
+          Tap to Play — Level 1
+        </button>
+        <button id="btn-open-levels" class="brass-btn touch-secondary-btn">
+          Levels (1–10)
+        </button>
+        <button id="btn-open-manual-home" class="brass-btn touch-secondary-btn">
+          Full Guide
+        </button>
+      </div>
+
       <div class="welcome-guide-header">
-        <h2>How to Play — Early Engineer's Manual</h2>
-        <button id="btn-open-manual-home" class="brass-btn">Full Field Manual</button>
+        <h2>How to Play in 3 Easy Steps</h2>
       </div>
 
       <div class="welcome-guide-grid">
         <div class="guide-step">
           <span class="step-num">1</span>
           <div>
-            <h3>Connect Pipes &amp; Turrets</h3>
-            <p>
-              Tap <strong>Brass Pipe</strong>, then tap empty tiles next to a glowing
-              <strong>Boiler</strong> to carry steam to your <strong>Steam Cannons</strong>,
-              <strong>Arc Coils</strong>, <strong>Mortars</strong>, and <strong>Siphons</strong>.
-            </p>
+            <h3>Connect Pipes</h3>
+            <p>Tap <strong>Pipe</strong>, then tap glowing green tiles next to the Boiler to carry steam.</p>
           </div>
         </div>
         <div class="guide-step">
           <span class="step-num">2</span>
           <div>
-            <h3>Balance Manometer PSI</h3>
-            <p>
-              Watch your brass dials: <strong>30–95 PSI</strong> runs steady,
-              <strong>95–130 PSI</strong> triggers <em>Overdrive</em> (+45% speed), and
-              <strong>&gt;130 PSI</strong> risks blowing a gasket unless cooled by a
-              <strong>Regulator</strong> or <strong>Valve</strong>.
-            </p>
+            <h3>Build Turrets</h3>
+            <p>Tap <strong>Cannon</strong>, <strong>Arc Coil</strong>, or <strong>Mortar</strong> and connect it to a glowing pipe.</p>
           </div>
         </div>
         <div class="guide-step">
           <span class="step-num">3</span>
           <div>
-            <h3>Mix Kaleido Prisms</h3>
-            <p>
-              Route pipes past colored <strong>Wells</strong> or build a
-              <strong>Kaleido Prism</strong> to infuse Ruby, Sapphire, or Amber—and combine
-              them into <em>Violet</em>, <em>Emerald</em>, <em>Solar</em>, or <em>Prismatic</em> beams!
-            </p>
+            <h3>Mix Colors &amp; Watch PSI</h3>
+            <p>Pass pipes near colored <strong>Wells</strong> or <strong>Prisms</strong> for bonus damage. Keep dials out of the red (&gt;140 PSI)!</p>
           </div>
         </div>
-        <div class="guide-step">
-          <span class="step-num">4</span>
-          <div>
-            <h3>Touch &amp; Click Controls</h3>
-            <p>
-              <strong>Tap / Click</strong> a blueprint card, then tap any grid tile to build.
-              Tap an existing valve, prism, or turret to open the <strong>Inspector</strong> to
-              cycle modes, upgrade, vent steam, or sell.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="welcome-cta-row">
-        <button id="btn-touch-play" class="brass-btn primary-btn touch-play-btn">
-          Touch / Tap to Play — Level 1
-        </button>
-        <button id="btn-open-levels" class="brass-btn touch-secondary-btn">
-          Choose Level (1–10)
-        </button>
       </div>
     </div>
   </section>
