@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaleido Manometer — Brass &amp; Prism Valve Defense</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Brass HUD Bar -->
+    <header id="top-hud" class="brass-panel">
+      <div class="hud-brand">
+        <div class="emblem-prism" aria-hidden="true"></div>
+        <div>
+          <h1>Kaleido Manometer</h1>
+          <span id="level-name-label" class="subtitle">The Brass Foundry</span>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-pill" title="Core Integrity (Lives)">
+          <span class="metric-label">CORE</span>
+          <span id="hud-lives" class="metric-value core-val">20</span>
+        </div>
+        <div class="metric-pill" title="Brass Scraps (Currency)">
+          <span class="metric-label">SCRAP</span>
+          <span id="hud-scrap" class="metric-value scrap-val">220</span>
+        </div>
+        <div class="metric-pill" title="Current Wave / Total Waves">
+          <span class="metric-label">WAVE</span>
+          <span id="hud-wave" class="metric-value">0 / 10</span>
+        </div>
+        <div class="metric-pill master-gauge-pill" title="Network Average Pressure &amp; Peak Stress">
+          <canvas id="master-manometer" width="52" height="52"></canvas>
+          <div class="gauge-readout">
+            <span class="metric-label">MANOMETER</span>
+            <span id="hud-psi" class="metric-value">0 PSI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-wave" class="brass-btn primary-btn" title="Send Next Wave (Space)">
+          Send Wave
+        </button>
+        <button id="btn-speed" class="brass-btn" title="Toggle Game Speed (F)">1x</button>
+        <button id="btn-pause" class="brass-btn" title="Pause / Resume (P)">Pause</button>
+        <button id="btn-overlay" class="brass-btn active" title="Toggle Pressure &amp; Flow Numbers (V)">PSI View</button>
+        <button id="btn-sound" class="brass-btn" title="Toggle Sound Effects (M)">Sound: ON</button>
+        <button id="btn-manual" class="brass-btn" title="Field Manual &amp; Color Mixing Guide">Manual</button>
+        <button id="btn-levels" class="brass-btn" title="Select Map / Restart">Maps</button>
+      </div>
+    </header>
+
+    <!-- Main Playfield + Right Inspector -->
+    <main id="workspace">
+      <div id="canvas-wrap" class="brass-frame">
+        <canvas id="game-canvas" width="1120" height="720"></canvas>
+        <div id="wave-banner" class="hidden"></div>
+        <div id="tooltip" class="hidden"></div>
+      </div>
+
+      <!-- Right Sidebar: Build Palette + Tile Inspector -->
+      <aside id="sidebar" class="brass-panel">
+        <section class="sidebar-section">
+          <div class="section-header">
+            <h2>Valve &amp; Turret Blueprints</h2>
+            <span class="hint">Keys 1–8 · Esc to Clear</span>
+          </div>
+          <div id="build-palette" class="palette-grid"></div>
+        </section>
+
+        <section class="sidebar-section inspector-section">
+          <div class="section-header">
+            <h2>Manometer Inspector</h2>
+            <span id="inspector-coords" class="hint">Select a tile</span>
+          </div>
+          <div id="inspector-body" class="inspector-body">
+            <p class="empty-note">
+              Click any <strong>Boiler</strong>, <strong>Pipe</strong>, <strong>Valve</strong>,
+              <strong>Prism</strong>, or <strong>Turret</strong> on the grid to inspect live PSI,
+              color spectrum, stress, and controls.
+            </p>
+          </div>
+        </section>
+
+        <section class="sidebar-section spectrum-legend">
+          <div class="section-header">
+            <h2>Prism Mixing</h2>
+            <span class="hint">Color Affinities</span>
+          </div>
+          <div class="legend-chips">
+            <span class="chip ruby">Ruby · Burn</span>
+            <span class="chip sapphire">Sapphire · Slow</span>
+            <span class="chip amber">Amber · Shatter</span>
+            <span class="chip violet">Ruby+Sapphire = Violet</span>
+            <span class="chip emerald">Sapphire+Amber = Emerald</span>
+            <span class="chip solar">Ruby+Amber = Solar</span>
+            <span class="chip prismatic">All 3 = Prismatic</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Title / Level Select Modal -->
+  <div id="modal-levels" class="modal-backdrop hidden">
+    <div class="modal-card brass-panel">
+      <div class="modal-header">
+        <div class="emblem-prism large"></div>
+        <div>
+          <h2>Kaleido Manometer</h2>
+          <p class="subtitle">Balance Brass Pipe Pressure &amp; Chromatic Prisms to Guard the Core</p>
+        </div>
+      </div>
+      <p class="modal-intro">
+        Route glowing steam from <strong>Boilers</strong> through <strong>Pipes</strong>,
+        <strong>Valves</strong>, and <strong>Kaleido Prisms</strong> to power your turrets.
+        Watch your <strong>Manometers</strong>: higher PSI boosts fire rate, but exceeding
+        <strong>130 PSI</strong> risks blowing a gasket!
+      </p>
+      <div id="level-cards" class="level-grid"></div>
+      <div class="modal-footer">
+        <button id="btn-close-levels" class="brass-btn">Resume Current Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Field Manual Modal -->
+  <div id="modal-manual" class="modal-backdrop hidden">
+    <div class="modal-card brass-panel wide">
+      <div class="modal-header">
+        <h2>Chief Engineer's Field Manual</h2>
+        <button id="btn-close-manual" class="brass-btn">Close</button>
+      </div>
+      <div class="manual-grid">
+        <div class="manual-block">
+          <h3>1. Pressure &amp; Manometers (PSI)</h3>
+          <ul>
+            <li><strong>Boilers</strong> generate pressurized steam (default 110 PSI, upgradeable).</li>
+            <li>Each connected turret and long pipe run draws down pressure slightly.</li>
+            <li><strong>Under 30 PSI:</strong> Turrets sputter (half speed).</li>
+            <li><strong>30–95 PSI:</strong> Steady green/gold operation.</li>
+            <li><strong>95–130 PSI (Overdrive):</strong> +45% fire rate &amp; damage!</li>
+            <li><strong>Over 130 PSI (Critical):</strong> Stress builds up! Add a <em>Regulator</em>, split lines to more turrets, or throttle a <em>Rotary Valve</em>—or let it blow for an emergency steam blast!</li>
+          </ul>
+        </div>
+        <div class="manual-block">
+          <h3>2. Valves &amp; Kaleido Prisms</h3>
+          <ul>
+            <li><strong>Rotary Valve:</strong> Click <em>Cycle Mode</em> (or press <code>R</code> when selected) to switch between <code>100% Open</code>, <code>150% Boost</code>, <code>50% Throttle</code>, or <code>0% Shutoff</code>.</li>
+            <li><strong>Kaleido Prism:</strong> Injects a selected color (Ruby, Sapphire, Amber) OR mixes two/three incoming pipe colors into higher-tier beams!</li>
+            <li><strong>Manometer Regulator:</strong> Clamps downstream pressure safely below 120 PSI and grants adjacent turrets +15% range.</li>
+          </ul>
+        </div>
+        <div class="manual-block">
+          <h3>3. Chromatic Shield Matching</h3>
+          <ul>
+            <li>Enemies carry colored armor/shields. Matching their color deals <strong>1.5x</strong> damage; <strong>Prismatic</strong> hits every shield for <strong>1.75x</strong>!</li>
+            <li><strong>Ruby:</strong> Ignites targets (burn DoT).</li>
+            <li><strong>Sapphire:</strong> Chills &amp; slows movement.</li>
+            <li><strong>Amber:</strong> Shatters armor &amp; splashes.</li>
+            <li><strong>Violet / Emerald / Solar:</strong> Combine both component effects!</li>
+          </ul>
+        </div>
+        <div class="manual-block">
+          <h3>4. Controls &amp; Shortcuts</h3>
+          <ul>
+            <li><strong>Left-Click Tile:</strong> Place selected blueprint, or select existing structure.</li>
+            <li><strong>Right-Click:</strong> Clear build tool, or quick-sell/inspect.</li>
+            <li><strong>Keys 1–8:</strong> Select blueprint · <strong>R:</strong> Cycle selected Valve/Prism.</li>
+            <li><strong>U:</strong> Upgrade selected · <strong>X / Del:</strong> Dismantle for 70% refund.</li>
+            <li><strong>Space:</strong> Launch next wave · <strong>P:</strong> Pause · <strong>F:</strong> 1x/2x Speed.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory / Defeat Modal -->
+  <div id="modal-end" class="modal-backdrop hidden">
+    <div class="modal-card brass-panel center">
+      <h2 id="end-title">Foundry Secured!</h2>
+      <p id="end-summary"></p>
+      <div class="modal-actions">
+        <button id="btn-retry" class="brass-btn primary-btn">Replay Map</button>
+        <button id="btn-choose-map" class="brass-btn">Choose Another Map</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
