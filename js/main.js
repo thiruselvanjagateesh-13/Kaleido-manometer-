@@ -450,7 +450,7 @@
     window.KM.audio.ensureCtx();
     welcomeScreen.classList.add('hidden');
     game.loadMap(0);
-    showWaveBanner('Level 1 · Tap Brass Pipe, connect to Boiler, then Send Wave!');
+    showWaveBanner('Place your Cannon on a glowing tile, then tap Send Wave!');
   });
 
   btnOpenLevels.addEventListener('click', () => {
