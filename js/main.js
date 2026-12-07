@@ -48,7 +48,6 @@
   const earlyGuideEl = document.getElementById('early-guide');
   const coachStep1 = document.getElementById('coach-step-1');
   const coachStep2 = document.getElementById('coach-step-2');
-  const coachStep3 = document.getElementById('coach-step-3');
   const btnDismissGuide = document.getElementById('btn-dismiss-guide');
 
   const paletteEl = document.getElementById('build-palette');
@@ -343,15 +342,12 @@
     onInspectorTick: (snap, force) => {
       renderInspector(snap, force);
     },
-    onCoachUpdate: ({ hasConduit, hasTower, waveStarted }) => {
-      coachStep1.classList.toggle('done', hasConduit);
-      coachStep1.classList.toggle('active', !hasConduit);
+    onCoachUpdate: ({ hasTower, waveStarted }) => {
+      coachStep1.classList.toggle('done', hasTower);
+      coachStep1.classList.toggle('active', !hasTower);
 
-      coachStep2.classList.toggle('done', hasTower);
-      coachStep2.classList.toggle('active', hasConduit && !hasTower);
-
-      coachStep3.classList.toggle('done', waveStarted);
-      coachStep3.classList.toggle('active', hasConduit && hasTower && !waveStarted);
+      coachStep2.classList.toggle('done', waveStarted);
+      coachStep2.classList.toggle('active', hasTower && !waveStarted);
     },
     onHudUpdate: (hud) => {
       hudLives.textContent = hud.lives;
