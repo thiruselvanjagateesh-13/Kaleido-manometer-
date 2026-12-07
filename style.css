@@ -927,7 +927,7 @@ html, body {
 
   .hud-controls .brass-btn {
     flex: 1 1 auto;
-    min-height: 40px;
+    min-height: 44px;
     padding: 6px 8px;
     font-size: 0.76rem;
   }
@@ -1005,5 +1005,32 @@ html, body {
     bottom: 6px;
     padding: 5px 8px 5px 12px;
     font-size: 0.72rem;
+  }
+
+  .guide-pills {
+    gap: 6px;
+  }
+
+  .coach-pill {
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 480px) {
+  #canvas-wrap {
+    aspect-ratio: auto;
+    height: 288px;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  #game-canvas {
+    width: max(100%, 448px);
+    height: 288px;
+    max-width: none;
+    max-height: none;
+    flex: none;
   }
 }
