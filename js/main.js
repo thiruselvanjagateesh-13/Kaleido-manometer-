@@ -36,6 +36,7 @@
   const levelLabel = document.getElementById('level-name-label');
 
   const btnWave = document.getElementById('btn-wave');
+  const btnUndo = document.getElementById('btn-undo');
   const btnSpeed = document.getElementById('btn-speed');
   const btnPause = document.getElementById('btn-pause');
   const btnOverlay = document.getElementById('btn-overlay');
@@ -362,6 +363,7 @@
           ? 'All Waves Done'
           : `Send Wave ${hud.waveIdx + 1}`;
 
+      if (btnUndo) btnUndo.disabled = !hud.canUndo;
       refreshPaletteStates(hud.scrap, hud.activeBlueprint);
     },
     showBanner: (msg) => {
@@ -479,6 +481,12 @@
     game.startNextWave();
   });
 
+  if (btnUndo) {
+    btnUndo.addEventListener('click', () => {
+      game.undoLastBuild();
+    });
+  }
+
   btnSpeed.addEventListener('click', () => {
     game.speedMult = game.speedMult === 1 ? 2 : 1;
     btnSpeed.textContent = `${game.speedMult}x`;
@@ -584,6 +592,8 @@
       game.upgradeSelected();
     } else if (k === 'x' || e.key === 'Delete') {
       game.sellSelected();
+    } else if (k === 'z') {
+      game.undoLastBuild();
     }
   });
 
