@@ -448,7 +448,7 @@ html, body {
   height: auto;
   display: block;
   cursor: crosshair;
-  touch-action: none;
+  touch-action: manipulation;
 }
 
 #wave-banner {
