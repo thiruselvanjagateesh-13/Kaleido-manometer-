@@ -784,6 +784,46 @@
     }
 
     drawHoverAndSelection(ctx, state) {
+      // Highlight powered adjacent empty tiles whenever a blueprint is active (huge clarity on mobile & PC!)
+      if (state.activeBlueprint) {
+        const bp = BLUEPRINT_MAP[state.activeBlueprint];
+        const canAfford = state.scrap >= bp.cost;
+        const pulse = 0.28 + Math.sin(state.time * 5) * 0.14;
+        const dirs = [
+          [0, -1],
+          [1, 0],
+          [0, 1],
+          [-1, 0],
+        ];
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            if (state.grid[r][c].kind !== 'empty') continue;
+            let nearPower = false;
+            for (const [dc, dr] of dirs) {
+              const nc = c + dc;
+              const nr = r + dr;
+              if (nc < 0 || nc >= GRID_COLS || nr < 0 || nr >= GRID_ROWS) continue;
+              const nb = state.grid[nr][nc];
+              if (nb.kind === 'boiler' || (nb.kind === 'structure' && nb.structure && nb.structure.connected)) {
+                nearPower = true;
+                break;
+              }
+            }
+            if (!nearPower) continue;
+            const x = c * TILE_SIZE;
+            const y = r * TILE_SIZE;
+            ctx.save();
+            ctx.fillStyle = canAfford ? `rgba(70, 224, 139, ${pulse * 0.35})` : 'rgba(255, 190, 59, 0.1)';
+            ctx.strokeStyle = canAfford ? `rgba(70, 224, 139, ${pulse + 0.25})` : 'rgba(255, 190, 59, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+            ctx.strokeRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+            ctx.restore();
+          }
+        }
+      }
+
       // Selected tile highlight & range circle
       if (state.selectedTile) {
         const { col, row } = state.selectedTile;
